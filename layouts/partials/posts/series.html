@@ -1,0 +1,30 @@
+{{ $currentPageUrl := .RelPermalink }}
+{{ with .GetTerms "series" }}
+  {{ range . }}
+    {{ $pages := .Pages }}
+    {{ if gt (len $pages) 1 }}
+      {{ $anchor := printf "see-also-%s" (.LinkTitle | anchorize) }}
+      <section class="see-also">
+        <h3 id="{{ $anchor }}">
+          {{ i18n "see_also" | default "See also in" }} {{ .LinkTitle }}
+          <a class="heading-link" href="#{{ $anchor }}">
+            <i class="fa-solid fa-link" aria-hidden="true" title="{{ i18n "link_to_heading" | default "Link to heading" }}"></i>
+            <span class="sr-only">{{ i18n "link_to_heading" | default "Link to heading" }}</span>
+          </a>
+        </h3>
+        <nav>
+          <ul>
+            {{ $maxItems := $.Site.Params.maxSeeAlsoItems | default 5 }}
+            {{ range first (add $maxItems 1) $pages }}
+              {{ if ne .RelPermalink $currentPageUrl }}
+                <li>
+                  <a href="{{ .Params.externalLink | default .RelPermalink }}">{{ .Title }}</a>
+                </li>
+              {{ end }}
+            {{ end }}
+          </ul>
+        </nav>
+      </section>
+    {{ end }}
+  {{ end }}
+{{ end }}
